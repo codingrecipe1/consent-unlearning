@@ -1,0 +1,8 @@
+numpy>=1.26
+scipy>=1.11
+scikit-learn>=1.4
+torch>=2.2
+torchvision>=0.17
+pillow>=10.0
+web3>=6.0
+eth-tester[py-evm]>=0.9
