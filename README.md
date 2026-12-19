@@ -63,14 +63,23 @@ npx solc@0.8.0 --optimize --bin --abi -o build MedConsent.sol   # optional, buil
 python test_medconsent.py 4708 10
 python test_medconsent.py 11959 10
 python test_medconsent.py 17647 10
+python verify_absence.py 17647 10
 ```
 
-Each run executes 14 functional checks on a local EVM (py-evm) and writes `medconsent_gas_N<N>_S<S>.json`.
+`test_medconsent.py` runs 14 functional checks on a local EVM (py-evm) and writes `medconsent_gas_N<N>_S<S>.json`. `verify_absence.py` runs the patient-side check: after an unlearning, the patient rebuilds the shard root from the published commitment list, compares it with the root stored in the contract and confirms that their commitment is gone. It covers an honest update and two dishonest ones and writes `absence_N<N>_S<S>.json`.
+
+Withdrawal simulation
+
+```
+python analysis/simulate_withdrawals.py results/sim_withdrawals.json
+```
+
+One year of Poisson withdrawals at annual rates of 0.1%, 1% and 10%, comparing immediate retraining with batching inside the 72-hour deadline.
 
 Summary
 
 ```
-cp contract/medconsent_gas_N*_S10.json results/
+cp contract/medconsent_gas_N*_S10.json contract/absence_N17647_S10.json results/
 python analysis/summarize.py results results/summary.json
 ```
 

@@ -30,7 +30,7 @@ for S in S_list:
              "bal": r3(np.mean(g(lambda r: r["operating_point"]["balanced_acc"]))),
              "full_sec": float(np.round(np.mean(g(lambda r: r["full_sec"])), 1)),
              "t1_sec": float(np.round(np.mean(g(lambda r: r["E2"]["1"]["sec"])), 2)),
-             "t1_pct": float(np.round(100 * np.mean(g(lambda r: r["E2"]["1"]["ratio"])), 1)),
+             "t1_pct": float(np.round(100 * np.mean(g(lambda r: r["E2"]["1"]["sec"])) / np.mean(g(lambda r: r["full_sec"])), 1)),
              "sh10": float(np.round(np.mean(g(lambda r: r["E2"]["10"]["shards"])), 1)),
              "sh100": float(np.round(np.mean(g(lambda r: r["E2"]["100"]["shards"])), 1)),
              "repro": int(sum(g(lambda r: r["repro"]))), "repro_n": 3,
@@ -99,7 +99,7 @@ for S, v in cx["results"].items():
     rs = v["runs"]
     N["cnn"][S] = {"auc": r3(np.mean([r["auc"] for r in rs])), "full_sec": float(np.round(np.mean([r["full_sec"] for r in rs]), 0)),
                    "t1_sec": float(np.round(np.mean([r["E2"]["1"]["sec"] for r in rs]), 0)),
-                   "t1_pct": float(np.round(100 * np.mean([r["E2"]["1"]["ratio"] for r in rs]), 1)),
+                   "t1_pct": float(np.round(100 * np.mean([r["E2"]["1"]["sec"] for r in rs]) / np.mean([r["full_sec"] for r in rs]), 1)),
                    "sh10": float(np.round(np.mean([r["E2"]["10"]["shards"] for r in rs]), 1)),
                    "repro": int(sum(r["reproducible"] for r in rs)), "cv_pct": float(np.round(100 * v["shard_images"]["cv"], 1))}
 N["cnn_meta"] = {"n_train_images": cx["n_train_images"], "n_train_patients": cx["n_train_patients"], "epochs": cx["epochs"],
@@ -124,5 +124,14 @@ for nn_ in [4708, 11959, 17647]:
                        "pp_one": gg["per_patient_register_1"], "pp_all": gg["per_patient_register_N"], "pp_withdraw": gg["per_patient_withdraw_1"],
                        "ratio_pct": float(np.round(100 * gg["commitShard_all"] / gg["per_patient_register_N"], 2)),
                        "checks": sum(1 for c in g["checks"] if c[1]), "checks_n": len(g["checks"])}
+ab = J("absence_N17647_S10.json")
+N["absence"] = {"cases": sum(1 for c in ab["cases"] if c[1]), "cases_n": len(ab["cases"]),
+                "ms": {k: float(np.round(v["ms"], 1)) for k, v in ab["timing"].items()},
+                "leaves": {k: v["leaves"] for k, v in ab["timing"].items()}}
+sm = J("sim_withdrawals.json")
+N["sim"] = {"window_h": sm["window_h"], "deadline_h": sm["deadline_h"], "years": sm["years"], "N": sm["N"],
+            "res": {k: {"imm": float(np.round(v["immediate_fte"], 1)), "bat": float(np.round(v["batched_fte"], 1)),
+                        "delay": float(np.round(v["batched_mean_delay_h"], 1)), "maxdelay": float(np.round(v["batched_max_delay_h"], 1)),
+                        "n": float(np.round(v["withdrawals_per_year"], 0))} for k, v in sm["results"].items()}}
 json.dump(N, open(OUT_FILE, "w"), indent=1)
 print("saved", OUT_FILE)
